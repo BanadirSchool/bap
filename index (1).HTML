@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>ENJOY SHOP - PUBG UC | eFootball Coins</title>
+  <style>
+    :root {
+      --primary: #f0a500;
+      --primary-dark: #d48900;
+      --bg-dark: #0a0e17;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --success: #4CAF50;
+      --danger: #f44336;
+      --glass: rgba(17, 24, 39, 0.85);
+      --shadow: 0 20px 50px rgba(0,0,0,0.5);
+      --radius: 20px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 20% 30%, rgba(240,165,0,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(76,175,80,0.06) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+    .login-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(18px);
+      display: flex; align-items: center; justify-content: center; z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+    .login-card {
+      background: var(--glass); padding: 45px 35px; border-radius: 28px;
+      box-shadow: var(--shadow), 0 0 40px rgba(240,165,0,0.15);
+      width: 420px; max-width: 92%; text-align: center; border: 1px solid rgba(240,165,0,0.3);
+      backdrop-filter: blur(20px); transition: transform 0.3s ease;
+    }
+    .login-card:hover { transform: translateY(-4px); }
+    .login-logo-img {
+      width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 15px;
+      display: block; object-fit: cover; border: 2px solid var(--primary);
+      box-shadow: 0 0 20px rgba(240,165,0,0.4);
+    }
+    .login-card h2 {
+      color: var(--primary); font-size: 2.1rem; font-weight: 800; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff, var(--primary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .login-card small { color: var(--text-muted); display: block; margin-bottom: 28px; font-size: 0.95rem; }
+    .login-input {
+      width: 100%; padding: 15px 18px; margin: 10px 0; border: 2px solid #2a2a4a;
+      border-radius: 14px; font-size: 1rem; background: rgba(0,0,0,0.4); color: #fff; outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(240,165,0,0.2); }
+    .login-btn {
+      width: 100%; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #000; font-weight: 700; padding: 15px; border: none; border-radius: 14px;
+      cursor: pointer; font-size: 1.1rem; margin-top: 16px; letter-spacing: 0.5px;
+      transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 8px 20px rgba(240,165,0,0.3);
+    }
+    .login-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(240,165,0,0.45); }
+    .login-hint { color: var(--text-muted); font-size: 0.8rem; margin-top: 15px; }
+    .error-msg { color: #ff6b6b; margin-top: 12px; font-weight: 600; font-size: 0.9rem; }
+    .hidden { display: none !important; }
+
+    .header {
+      background: rgba(15, 20, 30, 0.9); backdrop-filter: blur(16px);
+      padding: 18px 30px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(240,165,0,0.25); position: sticky; top: 0; z-index: 100;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .logo { font-size: 1.8rem; font-weight: 900; color: var(--primary); display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px; }
+    .logo span { color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 400; }
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: rgba(26, 35, 50, 0.7); border: 1.5px solid rgba(240,165,0,0.3);
+      color: var(--text); padding: 10px 22px; border-radius: 30px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: all 0.25s ease; backdrop-filter: blur(8px);
+    }
+    .nav-btn:hover { background: rgba(240,165,0,0.15); border-color: var(--primary); transform: translateY(-1px); }
+    .nav-btn.active { background: var(--primary); color: #000; border-color: var(--primary); box-shadow: 0 6px 18px rgba(240,165,0,0.4); }
+    .logout-btn {
+      background: rgba(51,51,51,0.7); color: #fff; border: 1px solid #444; padding: 9px 18px;
+      border-radius: 20px; cursor: pointer; font-weight: 600; backdrop-filter: blur(8px); transition: background 0.2s;
+    }
+    .logout-btn:hover { background: #444; }
+    .settings-btn {
+      background: rgba(26, 35, 50, 0.7); border: 1.5px solid rgba(240,165,0,0.3);
+      color: var(--text); padding: 10px 16px; border-radius: 30px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: all 0.25s ease; backdrop-filter: blur(8px);
+    }
+    .settings-btn:hover { background: rgba(240,165,0,0.15); border-color: var(--primary); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px 20px; }
+    .page { display: none; animation: fadeIn 0.4s ease; }
+    .page.active-page { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+
+    h2 { color: var(--primary); margin-bottom: 28px; font-size: 2rem; border-left: 6px solid var(--primary); padding-left: 18px; letter-spacing: -0.5px; font-weight: 700; }
+
+    .info-box {
+      background: rgba(26, 35, 50, 0.6); border: 1px solid rgba(240,165,0,0.25);
+      padding: 18px; border-radius: 14px; margin-bottom: 24px; color: var(--primary);
+      font-weight: 600; text-align: center; line-height: 1.7; backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 24px; }
+    .product-card {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius);
+      overflow: hidden; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); display: flex; flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3); position: relative;
+    }
+    .product-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: 0; transition: opacity 0.3s; }
+    .product-card:hover { border-color: var(--primary); transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(240,165,0,0.2); }
+    .product-card:hover::after { opacity: 1; }
+    .product-img { height: 180px; display: flex; align-items: center; justify-content: center; background: linear-gradient(45deg, #0a0e17, #1a1a2e); position: relative; overflow: hidden; }
+    .uc-icon, .ef-icon { font-size: 5.5rem; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: transform 0.3s; }
+    .uc-icon { color: var(--primary); text-shadow: 0 0 30px rgba(240,165,0,0.7); }
+    .ef-icon { color: #4CAF50; text-shadow: 0 0 30px rgba(76,175,80,0.7); }
+    .uc-icon small, .ef-icon small { font-size: 1.2rem; color: #fff; font-weight: 600; }
+    .product-card:hover .uc-icon, .product-card:hover .ef-icon { transform: scale(1.1); }
+    .product-info { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .product-name { font-weight: 700; font-size: 1.15rem; color: #fff; margin-bottom: 6px; }
+    .product-price { color: var(--primary); font-weight: 800; font-size: 1.6rem; margin: 10px 0; display: flex; align-items: center; gap: 5px; }
+    .buy-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border: none; color: #000; font-weight: 700;
+      padding: 13px; border-radius: 12px; cursor: pointer; margin-top: auto; font-size: 1rem; letter-spacing: 0.3px;
+      transition: all 0.2s; box-shadow: 0 4px 12px rgba(240,165,0,0.3);
+    }
+    .buy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(240,165,0,0.5); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 300;
+      display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px); animation: fadeIn 0.2s ease;
+    }
+    .modal {
+      background: rgba(17, 24, 39, 0.95); padding: 32px; border-radius: 24px; width: 500px; max-width: 93%;
+      border: 1px solid rgba(240,165,0,0.4); box-shadow: var(--shadow); max-height: 85vh; overflow-y: auto; backdrop-filter: blur(20px);
+    }
+    .modal h3 { color: var(--primary); margin-bottom: 18px; font-size: 1.4rem; font-weight: 700; }
+    .modal label { display: block; margin: 14px 0 6px; color: #ccc; font-weight: 600; font-size: 0.9rem; }
+    .modal input, .modal select {
+      width: 100%; padding: 13px; background: rgba(0,0,0,0.4); border: 2px solid #2a2a4a; border-radius: 12px;
+      color: #fff; font-size: 1rem; outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .modal input:focus, .modal select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(240,165,0,0.2); }
+    .payment-method-select { margin-bottom: 10px; }
+    .card-fields { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-top: 10px; border: 1px solid #2a2a4a; }
+    .card-fields label { margin-top: 8px; }
+    .card-row { display: flex; gap: 10px; }
+    .card-row > div { flex: 1; }
+
+    .mobile-box {
+      background: rgba(15, 43, 30, 0.8); padding: 18px; border-radius: 14px; margin: 22px 0; color: #8ff0b0;
+      text-align: center; border: 1px solid rgba(46, 125, 79, 0.6);
+    }
+    .mobile-number {
+      font-size: 2.1rem; letter-spacing: 4px; font-weight: 800; color: #fff; background: rgba(26, 74, 46, 0.9);
+      padding: 10px 20px; border-radius: 10px; display: inline-block; margin: 8px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .submit-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border: none; color: #000; font-weight: 700;
+      padding: 15px; border-radius: 12px; cursor: pointer; width: 100%; font-size: 1.1rem; letter-spacing: 0.5px;
+      box-shadow: 0 6px 16px rgba(240,165,0,0.3); transition: all 0.2s;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(240,165,0,0.5); }
+    .cancel-btn { background: rgba(42,42,58,0.8); border: none; color: #ccc; padding: 13px 26px; border-radius: 12px; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+    .cancel-btn:hover { background: #333; }
+
+    .success-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 400; display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(12px); animation: fadeIn 0.3s;
+    }
+    .success-card {
+      background: var(--card-bg); padding: 45px; border-radius: 28px; text-align: center; border: 1px solid rgba(76,175,80,0.5);
+      max-width: 500px; width: 90%; box-shadow: var(--shadow);
+    }
+    .success-card .check-icon { font-size: 5.5rem; animation: bounce 1s infinite; }
+    .success-card h2 { color: var(--success); border: none; padding: 0; margin: 12px 0; }
+    .payment-btn {
+      background: var(--success); color: #fff; border: none; padding: 15px 26px; border-radius: 12px; font-weight: 700;
+      cursor: pointer; margin-top: 20px; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 6px 16px rgba(76,175,80,0.4);
+    }
+    .payment-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(76,175,80,0.5); }
+
+    .footer-note { text-align: center; padding: 25px; color: #666; font-size: 0.85rem; margin-top: 40px; border-top: 1px solid rgba(240,165,0,0.1); }
+
+    .orders-container, .customers-container {
+      background: var(--card-bg); border-radius: 16px; overflow-x: auto; padding: 20px;
+      border: 1px solid var(--card-border); box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .orders-table, .customers-table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    .orders-table th, .customers-table th {
+      background: rgba(240,165,0,0.1); color: var(--primary); padding: 14px; text-align: left; font-weight: 700;
+      border-bottom: 2px solid rgba(240,165,0,0.3);
+    }
+    .orders-table td, .customers-table td { padding: 12px 14px; border-bottom: 1px solid #252545; color: #ddd; }
+    .orders-table tr:hover td, .customers-table tr:hover td { background: rgba(240,165,0,0.05); }
+    .empty-orders, .empty-customers { text-align: center; padding: 50px; color: #999; font-size: 1.1rem; }
+
+    @media (max-width: 650px) {
+      .header { flex-direction: column; align-items: flex-start; }
+      .shop-grid { grid-template-columns: 1fr; }
+      .login-card { padding: 30px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+      <img id="loginLogo" class="login-logo-img" src="enjoy.png" alt="logo">
+      <h2>ENJOY SHOP</h2>
+      <small>PUBG UC · eFootball Coins</small>
+      <input type="text" id="usernameInput" class="login-input" placeholder="👤 Username" autocomplete="off">
+      <input type="password" id="passwordInput" class="login-input" placeholder="🔒 Password">
+      <button id="loginButton" class="login-btn">🔓 GAL / LOGIN</button>
+      <p class="login-hint">💡 Username: ENJOY | Password: 123</p>
+      <p id="loginError" class="error-msg"></p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appContainer" class="hidden">
+    <header class="header">
+      <div class="logo">🎯 ENJOY SHOP<span>PUBG UC · eFootball Coins</span></div>
+      <div class="header-right">
+        <button class="nav-btn active" data-page="pubg">1. 💎 PUBG UC</button>
+        <button class="nav-btn" data-page="efootball">2. ⚽ eFootball Coins</button>
+        <button class="nav-btn" data-page="orders">3. 📋 Dalabka</button>
+        <button class="nav-btn" data-page="customers">4. 👥 Macmiilasha</button>
+        <button class="settings-btn" id="merchantSettingsBtn">⚙️ Merchant</button>
+        <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="page-pubg" class="page active-page">
+        <h2>💎 PUBG MOBILE UC - Auto Buy</h2>
+        <div class="info-box">
+          🎮 <strong>PUBG UC</strong> | Geliso: PUBG ID + Ciwanka PUBG + Number-kaaga → <strong>Auto Iibso</strong><br>
+          <small>📱 Lacag-bixin: EVC Plus, Zaad, eDahab, Sahal, MyCash, Mastercard</small>
+        </div>
+        <div class="shop-grid" id="pubgGrid"></div>
+      </div>
+      <div id="page-efootball" class="page">
+        <h2>⚽ eFootball Coins - Auto Buy</h2>
+        <div class="info-box">
+          ⚽ <strong>eFootball Coins</strong> | Geliso: eFootball ID + Number-kaaga → <strong>Auto Iibso</strong><br>
+          <small>📱 Lacag-bixin: EVC Plus, Zaad, eDahab, Sahal, MyCash, Mastercard</small>
+        </div>
+        <div class="shop-grid" id="efootballGrid"></div>
+      </div>
+      <div id="page-orders" class="page">
+        <h2>📋 Dalabka Dadka</h2>
+        <div class="orders-container" id="ordersContainer"></div>
+      </div>
+      <div id="page-customers" class="page">
+        <h2>👥 Macmiilasha (Customers)</h2>
+        <div class="customers-container" id="customersContainer"></div>
+      </div>
+    </div>
+    <div class="footer-note">© 2026 ENJOY SHOP | Auto Buy | Mobile Money & Mastercard</div>
+  </div>
+
+  <!-- PUBG MODAL -->
+  <div id="pubgModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>⚡ AUTO IIBSO PUBG UC</h3>
+      <p style="color:#f0a500;font-weight:700;font-size:1.1rem;">🛒 Alaabta: <span id="pubgProductName"></span></p>
+      <p style="color:#4CAF50;">💰 Qiimaha: <strong>$<span id="pubgPrice"></span></strong></p>
+      <label>🎮 <strong>PUBG ID</strong></label>
+      <input type="text" id="pubgGameId" placeholder="Geli PUBG ID-gaaga">
+      <label>👤 <strong>Ciwanka PUBG (Player Name)</strong></label>
+      <input type="text" id="pubgGameName" placeholder="Geli ciwankaaga PUBG">
+      <label>📱 <strong>Number-kaaga (Phone)</strong></label>
+      <input type="text" id="pubgPhone" placeholder="Geli number-kaaga">
+      <label>💳 <strong>Habka Lacag-bixinta</strong></label>
+      <select id="pubgPaymentMethod" class="payment-method-select">
+        <option value="EVC Plus">📱 EVC Plus</option>
+        <option value="Zaad">📱 Zaad</option>
+        <option value="eDahab">📱 eDahab</option>
+        <option value="Sahal">📱 Sahal</option>
+        <option value="MyCash">📱 MyCash</option>
+        <option value="Mastercard">💳 Mastercard</option>
+      </select>
+      <div id="pubgMobileBox" class="mobile-box">
+        💸 <strong>Lacagta ku soo dir number-kan:</strong><br>
+        <div class="mobile-number">📱 618428024</div>
+        <small style="color:#8ff0b0;">Riix "IIBSO HADDA" si automatic ah ayaa loo dalbanayaa</small>
+      </div>
+      <div id="pubgCardFields" class="card-fields hidden">
+        <label>💳 <strong>Card Number</strong></label>
+        <input type="text" id="pubgCardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+        <div class="card-row">
+          <div><label>📅 <strong>Expiry</strong></label><input type="text" id="pubgCardExpiry" placeholder="MM/YY" maxlength="5"></div>
+          <div><label>🔒 <strong>CVV</strong></label><input type="text" id="pubgCardCvv" placeholder="123" maxlength="3"></div>
+        </div>
+      </div>
+      <button class="submit-btn" id="confirmPubg">⚡ IIBSO HADDA (Auto)</button>
+      <button class="cancel-btn" style="width:100%;margin-top:8px;" id="cancelPubg">❌ Cancel</button>
+    </div>
+  </div>
+
+  <!-- EFOOTBALL MODAL -->
+  <div id="efModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>⚡ AUTO IIBSO eFootball Coins</h3>
+      <p style="color:#f0a500;font-weight:700;font-size:1.1rem;">🛒 Alaabta: <span id="efProductName"></span></p>
+      <p style="color:#4CAF50;">💰 Qiimaha: <strong>$<span id="efPrice"></span></strong></p>
+      <label>⚽ <strong>eFootball ID</strong></label>
+      <input type="text" id="efGameId" placeholder="Geli eFootball ID-gaaga">
+      <label>📱 <strong>Number-kaaga (Phone)</strong></label>
+      <input type="text" id="efPhone" placeholder="Geli number-kaaga">
+      <label>💳 <strong>Habka Lacag-bixinta</strong></label>
+      <select id="efPaymentMethod" class="payment-method-select">
+        <option value="EVC Plus">📱 EVC Plus</option>
+        <option value="Zaad">📱 Zaad</option>
+        <option value="eDahab">📱 eDahab</option>
+        <option value="Sahal">📱 Sahal</option>
+        <option value="MyCash">📱 MyCash</option>
+        <option value="Mastercard">💳 Mastercard</option>
+      </select>
+      <div id="efMobileBox" class="mobile-box">
+        💸 <strong>Lacagta ku soo dir number-kan:</strong><br>
+        <div class="mobile-number">📱 618428024</div>
+        <small style="color:#8ff0b0;">Riix "IIBSO HADDA" si automatic ah ayaa loo dalbanayaa</small>
+      </div>
+      <div id="efCardFields" class="card-fields hidden">
+        <label>💳 <strong>Card Number</strong></label>
+        <input type="text" id="efCardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+        <div class="card-row">
+          <div><label>📅 <strong>Expiry</strong></label><input type="text" id="efCardExpiry" placeholder="MM/YY" maxlength="5"></div>
+          <div><label>🔒 <strong>CVV</strong></label><input type="text" id="efCardCvv" placeholder="123" maxlength="3"></div>
+        </div>
+      </div>
+      <button class="submit-btn" id="confirmEf">⚡ IIBSO HADDA (Auto)</button>
+      <button class="cancel-btn" style="width:100%;margin-top:8px;" id="cancelEf">❌ Cancel</button>
+    </div>
+  </div>
+
+  <!-- MERCHANT SETTINGS MODAL (no password) -->
+  <div id="merchantModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>⚙️ Merchant Mastercard & Logo Settings</h3>
+      <label>🏦 <strong>Merchant Name</strong></label>
+      <input type="text" id="merchantName" placeholder="Magaca ganacsiga">
+      <label>💳 <strong>Merchant Mastercard Number</strong></label>
+      <input type="text" id="merchantCardNumber" placeholder="5555 5555 5555 4444" maxlength="19">
+      <label>📅 <strong>Expiry</strong></label>
+      <input type="text" id="merchantExpiry" placeholder="MM/YY" maxlength="5">
+      <label>🔒 <strong>CVV</strong></label>
+      <input type="text" id="merchantCvv" placeholder="123" maxlength="3">
+      <label>🖼️ <strong>Login Logo URL (PNG)</strong></label>
+      <input type="text" id="merchantLogo" placeholder="https://example.com/logo.png">
+      <button class="submit-btn" id="saveMerchantBtn" style="margin-top:15px;">💾 Save Merchant</button>
+      <button class="cancel-btn" style="width:100%;margin-top:8px;" id="cancelMerchant">❌ Cancel</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS OVERLAY -->
+  <div id="successOverlay" class="success-overlay hidden">
+    <div class="success-card">
+      <div class="check-icon">✅</div>
+      <h2>DALABKA WUU GUULAYSTAY!</h2>
+      <p style="color:#ccc;margin:10px 0;" id="successMessage"></p>
+      <p style="color:#f0a500;font-weight:700;">Mahadsanid! Alaabtaada waa laguu dirayaa dhawaan.</p>
+      <button class="payment-btn" id="openMobileMoneyBtn">📱 Gudaha Mobile Money</button>
+      <button class="submit-btn" style="margin-top:12px;" onclick="closeSuccess()">👍 OK</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const VALID_USER = "ENJOY";
+      const VALID_PASS = "123";
+      const MY_NUMBER = "618428024";
+
+      // Merchant settings (no password required to open)
+      let merchant = JSON.parse(localStorage.getItem('enjoy_merchant')) || { name: '', cardNumber: '', expiry: '', cvv: '', logoUrl: '' };
+
+      // Update login logo on load
+      function updateLoginLogo() {
+        const logoImg = document.getElementById('loginLogo');
+        if (merchant.logoUrl) {
+          logoImg.src = merchant.logoUrl;
+          logoImg.onerror = function() { this.src = 'https://via.placeholder.com/150x150.png?text=LOGO'; };
+        } else {
+          logoImg.src = 'https://via.placeholder.com/150x150.png?text=LOGO';
+        }
+      }
+
+      const loginOverlay = document.getElementById('loginOverlay');
+      const appContainer = document.getElementById('appContainer');
+      const usernameInp = document.getElementById('usernameInput');
+      const passwordInp = document.getElementById('passwordInput');
+      const loginBtn = document.getElementById('loginButton');
+      const loginError = document.getElementById('loginError');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      function attemptLogin() {
+        const u = usernameInp.value.trim();
+        const p = passwordInp.value.trim();
+        if (u === VALID_USER && p === VALID_PASS) {
+          loginOverlay.classList.add('hidden');
+          appContainer.classList.remove('hidden');
+          renderAllGrids();
+          renderOrders();
+          renderCustomers();
+          loginError.textContent = '';
+        } else {
+          loginError.textContent = '❌ Username ama password waa khalad!';
+        }
+      }
+      loginBtn.addEventListener('click', attemptLogin);
+      passwordInp.addEventListener('keypress', (e) => { if (e.key === 'Enter') attemptLogin(); });
+
+      logoutBtn.addEventListener('click', () => {
+        loginOverlay.classList.remove('hidden');
+        appContainer.classList.add('hidden');
+        usernameInp.value = '';
+        passwordInp.value = '';
+        loginError.textContent = '';
+        updateLoginLogo();
+      });
+
+      // Merchant settings modal - no admin password
+      const merchantModal = document.getElementById('merchantModal');
+      document.getElementById('merchantSettingsBtn').addEventListener('click', () => {
+        document.getElementById('merchantName').value = merchant.name;
+        document.getElementById('merchantCardNumber').value = merchant.cardNumber;
+        document.getElementById('merchantExpiry').value = merchant.expiry;
+        document.getElementById('merchantCvv').value = merchant.cvv;
+        document.getElementById('merchantLogo').value = merchant.logoUrl;
+        merchantModal.classList.remove('hidden');
+      });
+      document.getElementById('cancelMerchant').addEventListener('click', () => merchantModal.classList.add('hidden'));
+      merchantModal.addEventListener('click', (e) => { if (e.target === merchantModal) merchantModal.classList.add('hidden'); });
+
+      document.getElementById('saveMerchantBtn').addEventListener('click', () => {
+        merchant.name = document.getElementById('merchantName').value.trim();
+        merchant.cardNumber = document.getElementById('merchantCardNumber').value.trim();
+        merchant.expiry = document.getElementById('merchantExpiry').value.trim();
+        merchant.cvv = document.getElementById('merchantCvv').value.trim();
+        merchant.logoUrl = document.getElementById('merchantLogo').value.trim();
+        if (!merchant.name || !merchant.cardNumber || !merchant.expiry || !merchant.cvv) {
+          alert('⚠️ Fadlan buuxi dhammaan macluumaadka Merchant!');
+          return;
+        }
+        localStorage.setItem('enjoy_merchant', JSON.stringify(merchant));
+        updateLoginLogo();
+        alert('✅ Merchant & Logo saved!');
+        merchantModal.classList.add('hidden');
+      });
+
+      // Data
+      const dPUBG = [
+        { id: 'p1', name: '60 UC', price: 0.99 },
+        { id: 'p2', name: '300 + 25 UC', price: 4.99 },
+        { id: 'p3', name: '600 + 60 UC', price: 9.99 },
+        { id: 'p4', name: '1500 + 300 UC', price: 24.99 },
+        { id: 'p5', name: '3000 + 850 UC', price: 49.99 },
+        { id: 'p6', name: '6000 + 2100 UC', price: 99.99 }
+      ];
+      const dEF = [
+        { id: 'e1', name: '100 Coins', price: 0.99 },
+        { id: 'e2', name: '500 + 50 Coins', price: 4.49 },
+        { id: 'e3', name: '1050 + 100 Coins', price: 8.99 },
+        { id: 'e4', name: '2150 + 300 Coins', price: 17.99 },
+        { id: 'e5', name: '4500 + 800 Coins', price: 34.99 }
+      ];
+
+      function getProducts(cat) {
+        let data = localStorage.getItem('enjoy_auto_' + cat);
+        return data ? JSON.parse(data) : (cat === 'pubg' ? [...dPUBG] : [...dEF]);
+      }
+
+      let orders = JSON.parse(localStorage.getItem('enjoy_auto_orders')) || [];
+      let customers = JSON.parse(localStorage.getItem('enjoy_customers')) || [];
+      function saveOrders() { localStorage.setItem('enjoy_auto_orders', JSON.stringify(orders)); }
+      function saveCustomers() { localStorage.setItem('enjoy_customers', JSON.stringify(customers)); }
+
+      // Navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+          document.getElementById('page-' + this.dataset.page).classList.add('active-page');
+          if (this.dataset.page === 'orders') renderOrders();
+          if (this.dataset.page === 'customers') renderCustomers();
+        });
+      });
+
+      // Render grids
+      function renderGrid(gid, cat) {
+        const g = document.getElementById(gid);
+        if (!g) return;
+        const products = getProducts(cat);
+        g.innerHTML = products.map(p => {
+          const finalPrice = p.price;
+          const isPubg = cat === 'pubg';
+          const iconHtml = isPubg ? `<div class="uc-icon">💎<small>UC</small></div>` : `<div class="ef-icon">⚽<small>Coins</small></div>`;
+          return `<div class="product-card">
+            <div class="product-img">${iconHtml}</div>
+            <div class="product-info">
+              <div class="product-name">${p.name}</div>
+              <div class="product-price">$${finalPrice.toFixed(2)}</div>
+              <button class="buy-btn" data-p='${JSON.stringify(p).replace(/'/g,"&#39;")}' data-cat="${cat}">🛒 Iibso Auto</button>
+            </div>
+          </div>`;
+        }).join('');
+        g.querySelectorAll('.buy-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const product = JSON.parse(this.dataset.p);
+            const category = this.dataset.cat;
+            category === 'pubg' ? openPubgModal(product) : openEfModal(product);
+          });
+        });
+      }
+      function renderAllGrids() { renderGrid('pubgGrid', 'pubg'); renderGrid('efootballGrid', 'efootball'); }
+
+      // Render orders
+      function renderOrders() {
+        const container = document.getElementById('ordersContainer');
+        if (!orders.length) { container.innerHTML = '<div class="empty-orders">📭 Ma jiraan dalabyo hadda.</div>'; return; }
+        let html = `<table class="orders-table"><thead><tr><th>#</th><th>Alaabta</th><th>Game ID</th><th>Magaca Game</th><th>Phone</th><th>Qiimaha</th><th>Habka</th><th>Status</th><th>Taariikh</th></tr></thead><tbody>`;
+        orders.forEach((o, i) => {
+          const payMethod = o.paymentMethod === 'Mastercard' ? '💳 Mastercard' : '📱 ' + o.paymentMethod;
+          const status = o.status || 'Pending';
+          html += `<tr><td>${i+1}</td><td>${o.productName}</td><td>${o.gameId}</td><td>${o.gameName !== 'N/A' ? o.gameName : '-'}</td><td>${o.phone || '-'}</td><td>$${o.finalPrice.toFixed(2)}</td><td>${payMethod}</td><td>${status}</td><td>${o.date}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      }
+
+      // Render customers
+      function renderCustomers() {
+        const container = document.getElementById('customersContainer');
+        if (!customers.length) { container.innerHTML = '<div class="empty-customers">👥 Ma jiraan macmiil.</div>'; return; }
+        let html = `<table class="customers-table"><thead><tr><th>#</th><th>Game ID</th><th>Magaca Game</th><th>Phone</th><th>Alaabta</th><th>Qiimaha</th><th>Taariikh</th></tr></thead><tbody>`;
+        customers.forEach((c, i) => {
+          html += `<tr><td>${i+1}</td><td>${c.gameId}</td><td>${c.gameName !== 'N/A' ? c.gameName : '-'}</td><td>${c.phone}</td><td>${c.productName}</td><td>$${c.finalPrice.toFixed(2)}</td><td>${c.date}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      }
+
+      // Payment method toggles
+      function setupPaymentMethodToggle(selectId, mobileBoxId, cardFieldsId) {
+        const select = document.getElementById(selectId);
+        select.addEventListener('change', function() {
+          const isCard = this.value === 'Mastercard';
+          document.getElementById(mobileBoxId).classList.toggle('hidden', isCard);
+          document.getElementById(cardFieldsId).classList.toggle('hidden', !isCard);
+        });
+      }
+      setupPaymentMethodToggle('pubgPaymentMethod', 'pubgMobileBox', 'pubgCardFields');
+      setupPaymentMethodToggle('efPaymentMethod', 'efMobileBox', 'efCardFields');
+
+      // MODALS
+      const pubgModal = document.getElementById('pubgModal');
+      const efModal = document.getElementById('efModal');
+      const successOverlay = document.getElementById('successOverlay');
+      const successMessage = document.getElementById('successMessage');
+      let curPubg = null, curEf = null;
+
+      function openPubgModal(product) {
+        curPubg = product;
+        document.getElementById('pubgProductName').textContent = product.name;
+        document.getElementById('pubgPrice').textContent = product.price.toFixed(2);
+        document.getElementById('pubgGameId').value = '';
+        document.getElementById('pubgGameName').value = '';
+        document.getElementById('pubgPhone').value = '';
+        document.getElementById('pubgPaymentMethod').value = 'EVC Plus';
+        document.getElementById('pubgMobileBox').classList.remove('hidden');
+        document.getElementById('pubgCardFields').classList.add('hidden');
+        document.getElementById('pubgCardNumber').value = '';
+        document.getElementById('pubgCardExpiry').value = '';
+        document.getElementById('pubgCardCvv').value = '';
+        pubgModal.classList.remove('hidden');
+      }
+      function closePubgModal() { pubgModal.classList.add('hidden'); curPubg = null; }
+      document.getElementById('cancelPubg').addEventListener('click', closePubgModal);
+      pubgModal.addEventListener('click', (e) => { if (e.target === pubgModal) closePubgModal(); });
+
+      document.getElementById('confirmPubg').addEventListener('click', () => {
+        const gid = document.getElementById('pubgGameId').value.trim();
+        const gname = document.getElementById('pubgGameName').value.trim();
+        const phone = document.getElementById('pubgPhone').value.trim();
+        if (!gid || !gname || !phone) { alert('⚠️ Fadlan buuxi dhammaan meelaha!'); return; }
+        const finalPrice = curPubg.price;
+        const paymentMethod = document.getElementById('pubgPaymentMethod').value;
+        let cardInfo = null;
+        if (paymentMethod === 'Mastercard') {
+          const cardNumber = document.getElementById('pubgCardNumber').value.trim();
+          const expiry = document.getElementById('pubgCardExpiry').value.trim();
+          const cvv = document.getElementById('pubgCardCvv').value.trim();
+          if (!cardNumber || !expiry || !cvv) { alert('⚠️ Fadlan buuxi dhammaan faahfaahinta Mastercard!'); return; }
+          cardInfo = { last4: cardNumber.slice(-4) };
+        }
+        const order = {
+          orderId: 'PUBG' + Date.now(), type: 'PUBG UC', productName: curPubg.name,
+          finalPrice, gameId: gid, gameName: gname, phone: phone,
+          paymentMethod, cardInfo, date: new Date().toLocaleString('so-SO'),
+          status: paymentMethod === 'Mastercard' ? 'Paid & Sent' : 'Pending'
+        };
+        orders.push(order);
+        saveOrders();
+        const existing = customers.find(c => c.gameId === gid && c.phone === phone);
+        if (!existing) {
+          customers.push({ gameId: gid, gameName: gname, phone: phone, productName: curPubg.name, finalPrice, date: order.date });
+          saveCustomers();
+        }
+        showPaymentOverlay(order);
+        closePubgModal();
+        if (document.getElementById('page-orders').classList.contains('active-page')) renderOrders();
+        if (document.getElementById('page-customers').classList.contains('active-page')) renderCustomers();
+      });
+
+      function openEfModal(product) {
+        curEf = product;
+        document.getElementById('efProductName').textContent = product.name;
+        document.getElementById('efPrice').textContent = product.price.toFixed(2);
+        document.getElementById('efGameId').value = '';
+        document.getElementById('efPhone').value = '';
+        document.getElementById('efPaymentMethod').value = 'EVC Plus';
+        document.getElementById('efMobileBox').classList.remove('hidden');
+        document.getElementById('efCardFields').classList.add('hidden');
+        document.getElementById('efCardNumber').value = '';
+        document.getElementById('efCardExpiry').value = '';
+        document.getElementById('efCardCvv').value = '';
+        efModal.classList.remove('hidden');
+      }
+      function closeEfModal() { efModal.classList.add('hidden'); curEf = null; }
+      document.getElementById('cancelEf').addEventListener('click', closeEfModal);
+      efModal.addEventListener('click', (e) => { if (e.target === efModal) closeEfModal(); });
+
+      document.getElementById('confirmEf').addEventListener('click', () => {
+        const gid = document.getElementById('efGameId').value.trim();
+        const phone = document.getElementById('efPhone').value.trim();
+        if (!gid || !phone) { alert('⚠️ Fadlan buuxi dhammaan meelaha!'); return; }
+        const finalPrice = curEf.price;
+        const paymentMethod = document.getElementById('efPaymentMethod').value;
+        let cardInfo = null;
+        if (paymentMethod === 'Mastercard') {
+          const cardNumber = document.getElementById('efCardNumber').value.trim();
+          const expiry = document.getElementById('efCardExpiry').value.trim();
+          const cvv = document.getElementById('efCardCvv').value.trim();
+          if (!cardNumber || !expiry || !cvv) { alert('⚠️ Fadlan buuxi dhammaan faahfaahinta Mastercard!'); return; }
+          cardInfo = { last4: cardNumber.slice(-4) };
+        }
+        const order = {
+          orderId: 'EF' + Date.now(), type: 'eFootball Coins', productName: curEf.name,
+          finalPrice, gameId: gid, gameName: 'N/A', phone: phone,
+          paymentMethod, cardInfo, date: new Date().toLocaleString('so-SO'),
+          status: paymentMethod === 'Mastercard' ? 'Paid & Sent' : 'Pending'
+        };
+        orders.push(order);
+        saveOrders();
+        const existing = customers.find(c => c.gameId === gid && c.phone === phone);
+        if (!existing) {
+          customers.push({ gameId: gid, gameName: 'N/A', phone: phone, productName: curEf.name, finalPrice, date: order.date });
+          saveCustomers();
+        }
+        showPaymentOverlay(order);
+        closeEfModal();
+        if (document.getElementById('page-orders').classList.contains('active-page')) renderOrders();
+        if (document.getElementById('page-customers').classList.contains('active-page')) renderCustomers();
+      });
+
+      function showPaymentOverlay(order) {
+        const amount = order.finalPrice.toFixed(2);
+        let paymentDetails = '';
+        if (order.paymentMethod === 'Mastercard') {
+          const merchantName = merchant.name || 'Merchant';
+          paymentDetails = `
+            <span style="color:#8ff0b0;">💳 Mastercard ...${order.cardInfo.last4} ayaa lagu xaqiijiyey.</span><br>
+            <small style="color:#ccc;">Lacagta waxaa loo gudbiyey ${merchantName}${merchant.cardNumber ? ' (...'+merchant.cardNumber.slice(-4)+')' : ''}.</small>`;
+        } else {
+          paymentDetails = `<span style="color:#8ff0b0;">📱 ${order.paymentMethod}: Lacagta ku soo dir ${MY_NUMBER}.</span>`;
+        }
+        successMessage.innerHTML = `
+          🛍️ <strong>${order.productName}</strong><br>
+          💰 Qiimaha: $${order.finalPrice.toFixed(2)}<br>
+          🆔 ${order.gameId}${order.gameName !== 'N/A' ? ' | 👤 ' + order.gameName : ''}<br>
+          📱 Number-kaaga: ${order.phone}<br>
+          ${paymentDetails}<br>
+          <span style="color:#8ff0b0;">✅ Dalabka wuu diwaan gashay! ${order.status === 'Paid & Sent' ? 'Lacagta waa la xaqiijiyey, alaabta waa la diray.' : ''}</span>`;
+        successOverlay.classList.remove('hidden');
+        const mobileBtn = document.getElementById('openMobileMoneyBtn');
+        if (order.paymentMethod !== 'Mastercard') {
+          mobileBtn.classList.remove('hidden');
+          mobileBtn.dataset.ussd = `*712*${MY_NUMBER}*${amount}#`;
+        } else {
+          mobileBtn.classList.add('hidden');
+        }
+      }
+
+      window.closeSuccess = function() { successOverlay.classList.add('hidden'); };
+      document.getElementById('openMobileMoneyBtn').addEventListener('click', function() {
+        window.location.href = 'tel:' + this.dataset.ussd;
+      });
+
+      // Initialize login logo
+      updateLoginLogo();
+    })();
+  </script>
+</body>
+</html>
